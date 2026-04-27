@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商标管家 - 山西鑫晋峰新能源科技有限公司</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 414px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        /* 头部 */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .company-name {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .tag {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        
+        /* 内容区 */
+        .content {
+            padding: 20px;
+        }
+        
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px 10px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        /* 图表区 */
+        .chart-section {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 18px;
+            background: #667eea;
+            margin-right: 8px;
+            border-radius: 2px;
+        }
+        
+        #categoryChart, #regionChart {
+            width: 100%;
+            height: 200px;
+        }
+        
+        /* 覆盖率 - 绿色主题 */
+        .coverage-section {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border-radius: 16px;
+            padding: 20px;
+            color: white;
+            margin-bottom: 20px;
+        }
+        
+        .coverage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .coverage-title {
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .coverage-value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        .progress-bar {
+            background: rgba(255,255,255,0.3);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-fill {
+            background: white;
+            height: 100%;
+            width: 100%;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+        
+        .coverage-tags {
+            display: flex;
+            gap: 8px;
+            font-size: 11px;
+            flex-wrap: wrap;
+        }
+        
+        .tag-core {
+            background: rgba(255,255,255,0.3);
+            padding: 4px 8px;
+            border-radius: 12px;
+        }
+        
+        /* 核心类别展示 */
+        .core-categories {
+            background: #e8f5e9;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid #28a745;
+        }
+        
+        .core-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #28a745;
+        }
+        
+        .core-icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+        
+        .core-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .core-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        
+        .core-item {
+            background: white;
+            border-radius: 12px;
+            padding: 15px 10px;
+            text-align: center;
+            border: 2px solid #28a745;
+        }
+        
+        .core-class {
+            font-size: 20px;
+            font-weight: bold;
+            color: #28a745;
+        }
+        
+        .core-name {
+            font-size: 11px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        /* 风险预警 */
+        .alert-section {
+            background: #d4edda;
+            border: 1px solid #28a745;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #155724;
+        }
+        
+        .alert-icon {
+            font-size: 24px;
+            margin-right: 8px;
+        }
+        
+        .alert-title {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .alert-text {
+            color: #155724;
+            line-height: 1.6;
+        }
+        
+        /* 商标列表 */
+        .trademark-list {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .trademark-item {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .trademark-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .trademark-item.core {
+            background: #e8f5e9;
+            border-left: 4px solid #28a745;
+        }
+        
+        .trademark-info {
+            flex: 1;
+        }
+        
+        .trademark-name {
+            font-weight: bold;
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+        
+        .trademark-class {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .trademark-status {
+            background: #d4edda;
+            color: #155724;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .trademark-status.core {
+            background: #28a745;
+            color: white;
+        }
+        
+        /* 按钮 */
+        .action-section {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .btn:active {
+            transform: scale(0.98);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #28a745;
+            border: 1px solid #28a745;
+        }
+        
+        /* 顾问信息 */
+        .advisor-section {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .advisor-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .advisor-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .advisor-phone {
+            font-size: 16px;
+            color: #28a745;
+            margin-bottom: 15px;
+        }
+        
+        .qr-code {
+            width: 150px;
+            height: 150px;
+            background: white;
+            margin: 0 auto;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #999;
+            border: 1px solid #ddd;
+        }
+        
+        .qr-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        /* 底部 */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: #999;
+        }
+        
+        /* 数据更新时间 */
+        .update-time {
+            text-align: center;
+            font-size: 12px;
+            color: #999;
+            padding: 10px;
+            background: #f8f9fa;
+        }
+        
+        /* 折叠列表 */
+        .collapse-btn {
+            background: #e9ecef;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #495057;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .trademark-full-list {
+            display: none;
+            margin-top: 10px;
+        }
+        
+        .trademark-full-list.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <div class="logo">🏢 商标管家</div>
+            <div class="company-name">山西鑫晋峰新能源科技有限公司</div>
+            <div class="tag">VIP 专属服务</div>
+        </div>
+        
+        <!-- 内容区 -->
+        <div class="content">
+            <!-- 统计卡片 -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">47</div>
+                    <div class="stat-label">注册商标</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">0</div>
+                    <div class="stat-label">申请中</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">0</div>
+                    <div class="stat-label">即将到期</div>
+                </div>
+            </div>
+            
+            <!-- 核心类别展示 -->
+            <div class="core-categories">
+                <div class="core-header">
+                    <span class="core-icon">✅</span>
+                    <span class="core-title">核心类别已全部覆盖</span>
+                </div>
+                <div class="core-grid">
+                    <div class="core-item">
+                        <div class="core-class">4类</div>
+                        <div class="core-name">燃料油脂</div>
+                    </div>
+                    <div class="core-item">
+                        <div class="core-class">9类</div>
+                        <div class="core-name">科学仪器</div>
+                    </div>
+                    <div class="core-item">
+                        <div class="core-class">12类</div>
+                        <div class="core-name">运输工具</div>
+                    </div>
+                    <div class="core-item">
+                        <div class="core-class">35类</div>
+                        <div class="core-name">广告销售</div>
+                    </div>
+                    <div class="core-item">
+                        <div class="core-class">37类</div>
+                        <div class="core-name">建筑修理</div>
+                    </div>
+                    <div class="core-item">
+                        <div class="core-class">42类</div>
+                        <div class="core-name">设计研究</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 覆盖率 -->
+            <div class="coverage-section">
+                <div class="coverage-header">
+                    <span class="coverage-title">核心类别覆盖率</span>
+                    <span class="coverage-value">100%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 100%"></div>
+                </div>
+                <div class="coverage-tags">
+                    <span class="tag-core">✓ 4类 燃料油脂</span>
+                    <span class="tag-core">✓ 9类 科学仪器</span>
+                    <span class="tag-core">✓ 12类 运输工具</span>
+                    <span class="tag-core">✓ 35类 广告销售</span>
+                    <span class="tag-core">✓ 37类 建筑修理</span>
+                    <span class="tag-core">✓ 42类 设计研究</span>
+                </div>
+            </div>
+            
+            <!-- 状态提示 -->
+            <div class="alert-section">
+                <div class="alert-header">
+                    <span class="alert-icon">🎉</span>
+                    <span class="alert-title">商标布局完善</span>
+                </div>
+                <div class="alert-text">
+                    贵公司已注册<strong>47个商标</strong>，核心类别（第4、9、12、35、37、42类）已全部覆盖，品牌保护体系完善。建议定期监控商标状态，及时续展到期商标。
+                </div>
+            </div>
+            
+            <!-- 核心商标列表 -->
+            <div class="trademark-list">
+                <div class="section-title">核心类别商标（8个）</div>
+                <div class="trademark-item core">
+                    <div class="trademark-info">
+                        <div class="trademark-name">鑫晋峰 <span style="color: #28a745; font-size: 12px;">核心</span></div>
+                        <div class="trademark-class">4类 燃料油脂 | 81099362</div>
+                    </div>
+                    <span class="trademark-status core">已注册</span>
+                </div>
+                <div class="trademark-item core">
+                    <div class="trademark-info">
+                        <div class="trademark-name">鑫晋峰 <span style="color: #28a745; font-size: 12px;">核心</span></div>
+                        <div class="trademark-class">9类 科学仪器 | 79947115</div>
+                    </div>
+                    <span class="trademark-status core">已注册</span>
+                </div>
+                <div class="trademark-item core">
+                    <div class="trademark-info">
+                        <div class="trademark-name">鑫晋峰 <span style="color: #28a745; font-size: 12px;">核心</span></div>
+                        <div class="trademark-class">12类 运输工具 | 79949408</div>
+                    </div>
+                    <span class="trademark-status core">已注册</span>
+                </div>
+                <div class="trademark-item core">
+                    <div class="trademark-info">
+                        <div class="trademark-name">鑫晋峰 <span style="color: #28a745; font-size: 12px;">核心</span></div>
+                        <div class="trademark-class">35类 广告销售 | 79958150</div>
+                    </div>
+                    <span class="trademark-status core">已注册</span>
+                </div>
+                <div class="trademark-item core">
+                    <div class="trademark-info">
+                        <div class="trademark-name">鑫晋峰 <span style="color: #28a745; font-size: 12px;">核心</span></div>
+                        <div class="trademark-class">35类 广告销售 | 54858660</div>
+                    </div>
+                    <span class="trademark-status core">已注册</span>
+                </div>
+                <div class="trademark-item core">
+                    <div class="trademark-info">
+                        <div class="trademark-name">鑫晋峰 <span style="color: #28a745; font-size: 12px;">核心</span></div>
+                        <div class="trademark-class">37类 建筑修理 | 79940566</div>
+                    </div>
+                    <span class="trademark-status core">已注册</span>
+                </div>
+                <div class="trademark-item core">
+                    <div class="trademark-info">
+                        <div class="trademark-name">鑫晋峰 <span style="color: #28a745; font-size: 12px;">核心</span></div>
+                        <div class="trademark-class">37类 建筑修理 | 50101945</div>
+                    </div>
+                    <span class="trademark-status core">已注册</span>
+                </div>
+                <div class="trademark-item core">
+                    <div class="trademark-info">
+                        <div class="trademark-name">鑫晋峰 <span style="color: #28a745; font-size: 12px;">核心</span></div>
+                        <div class="trademark-class">42类 设计研究 | 79939797</div>
+                    </div>
+                    <span class="trademark-status core">已注册</span>
+                </div>
+            </div>
+            
+            <!-- 操作按钮 -->
+            <div class="action-section">
+                <button class="btn btn-primary">下载完整报告</button>
+                <button class="btn btn-secondary">续期提醒</button>
+                <button class="btn btn-secondary">监控服务</button>
+                <button class="btn btn-primary">咨询顾问</button>
+            </div>
+            
+            <!-- 顾问信息 -->
+            <div class="advisor-section">
+                <div class="advisor-title">您的专属知识产权顾问</div>
+                <div class="advisor-name">张律师</div>
+                <div class="advisor-phone">📞 138-0000-0000</div>
+                <div class="qr-code">
+                    [二维码区域]<br>
+                    扫码添加微信
+                </div>
+                <div class="qr-text">扫码获取一对一咨询服务</div>
+            </div>
+        </div>
+        
+        <!-- 数据更新时间 -->
+        <div class="update-time">数据更新时间：2025-05-14 | 来源：企查查</div>
+        
+        <!-- 底部 -->
+        <div class="footer">
+            © 2024 商标管家 | 由 [你的公司名] 提供技术支持
+        </div>
+    </div>
+</body>
+</html>
